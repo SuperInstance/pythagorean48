@@ -2,6 +2,30 @@
 
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![CI](https://github.com/SuperInstance/pythagorean48/actions/workflows/ci.yml/badge.svg)](https://github.com/SuperInstance/pythagorean48/actions/workflows/ci.yml)
 
+## Install
+
+```sh
+cargo add pythagorean48
+```
+
+or in Cargo.toml:
+
+```toml
+[dependencies]
+pythagorean48 = "0.3.0"
+```
+
+Latest release: **0.3.0** — [docs.rs](https://docs.rs/pythagorean48) · [source](https://github.com/SuperInstance/pythagorean48) · [version history](#version-history)
+
+## Version history
+
+| Version | Released | What changed |
+|---|---|---|
+| 0.3.0 | see crates.io | `Spot`: exact places. `Trail::closed` is about facing, not place, and the docs say so. |
+| 0.2.1 | 2026-12-25 | README only. |
+| 0.2.0 | 2026-12-25 | Released 2026-12-25. |
+
+
 **Sixty exact directions in six bits. Eight of them fill 48.**
 
 A compass with sixty points, each exactly on the circle: a direction is a Pythagorean triple such as (4/5, 3/5), so there is nothing to round. Whole numbers only. It runs on a chip without a floating-point unit, and needs no allocation.
