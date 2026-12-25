@@ -1,13 +1,21 @@
 [package]
 name = "pythagorean48"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
+rust-version = "1.75"
 license = "MIT"
-description = "Zero-drift unit vectors from Pythagorean triples — exact direction quantization with integer ratios"
-keywords = ["pythagorean", "direction", "quantization", "zero-drift", "integer"]
+description = "Sixty exact directions in six bits, eight of them in 48. Whole numbers only, nearest direction without trigonometry, and a loop check that needs four counters"
+repository = "https://github.com/SuperInstance/pythagorean48"
+keywords = ["pythagorean", "direction", "quantization", "no-std", "integer"]
+categories = ["no-std", "mathematics", "embedded"]
+exclude = [".github", "memory", "AGENT.md"]
+
+[features]
+default = ["fractions"]
+# The first version of this crate: 128 directions as big fractions.
+fractions = ["dep:num-rational", "dep:num-bigint", "dep:num-traits"]
 
 [dependencies]
-ternary-types = { git = "https://github.com/SuperInstance/ternary-types.git", features = ["std"] }
-num-rational = { version = "0.4", features = ["num-bigint-std"] }
-num-bigint = "0.4"
-num-traits = "0.2"
+num-rational = { version = "0.4", features = ["num-bigint-std"], optional = true }
+num-bigint = { version = "0.4", optional = true }
+num-traits = { version = "0.2", optional = true }
