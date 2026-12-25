@@ -23,6 +23,10 @@ pub(crate) const PARTS: [(u8, [i8; 4]); 15] = [
 
 /// The exact sum of any number of turns, in a fixed 40 bytes.
 ///
+/// It is about where you *face*, not where you *are*. Someone who walks ten
+/// steps east and one step in each of the other three directions faces east
+/// again, far from home. For the place, use [`Spot`](crate::Spot).
+///
 /// Turning by two of the sixty almost never lands on one of the sixty, and no
 /// finite set of exact directions could do that (only the four quarter turns
 /// can). So the sum is not a [`Way`]. It is four counters and a quarter.
@@ -71,14 +75,31 @@ impl Trail {
         self.quarter = (self.quarter + other.quarter) & 3;
     }
 
-    /// Do all the turns together come to nothing? Exact, without a tolerance.
+    /// Do all the turns together come to nothing, so that you face as at the
+    /// start? Exact, without a tolerance.
     ///
     /// Whole turns are not counted: once around is nothing.
     pub fn closed(&self) -> bool {
         *self == Trail::default()
     }
 
-    /// The four counters and the quarter turns left over.
+    /// The one of the sixty that this faces, if it is one of them. Counted from
+    /// [`Way::new(0)`](Way::new), the direction (1, 0). After several turns it
+    /// mostly is none.
+    pub fn way(&self) -> Option<Way> {
+        let mut all = (0..60).filter_map(Way::new);
+        all.find(|&way| {
+            let mut one = Trail::default();
+            one.turn(way) && one == *self
+        })
+    }
+
+    /// The four counters, and the quarter turns left over (0 to 3).
+    ///
+    /// The counters say how often the turns by (3, 4, 5), (5, 12, 13), (15, 8, 17)
+    /// and (21, 20, 29) are in the sum, in this order. Below zero means turned
+    /// back. So (4, 3, 5) is `([-1, 0, 0, 0], 1)`: a quarter turn, and (3, 4, 5)
+    /// back.
     pub fn parts(&self) -> ([i64; 4], u8) {
         (self.parts, self.quarter)
     }

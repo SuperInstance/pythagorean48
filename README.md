@@ -30,7 +30,8 @@ pythagorean48 = { git = "https://github.com/SuperInstance/pythagorean48", defaul
 | `Way` | One of sixty directions in six bits, or "no direction", which a sensor that saw nothing can send. Quarter turns, half turns and mirrors are exact and stay among the sixty |
 | `Way::nearest(x, y)` | The true nearest, by asking on which side of fifteen lines the arrow lies. No division, no trigonometry |
 | `pack`, `unpack`, `quarter_all` | Eight directions in six bytes, and all eight turned at once |
-| `Trail` | The exact sum of any number of turns, in 40 bytes, however many there were |
+| `Trail` | The exact sum of any number of turns, in 40 bytes, however many there were. It says where you **face**, not where you are |
+| `Spot` | An exact place, reached by steps along the sixty directions. All of them fit one grid of 801,125 parts to a unit, so a walk is adding whole numbers |
 | `fractions` | The first version of this crate, 128 directions as big fractions. On by default so that older programs still build |
 
 ## Why sixty, and why these
@@ -58,7 +59,7 @@ So there are two honest ways to add up turns:
 
 That exact turns have this structure is old mathematics: it is how the numbers a + ib factorize. We only made it small.
 
-**What `Trail` is good for:** checking that a chain of exact turns closes, with an answer of yes or no. **What it is not:** a position, or a measure of how far off. A loop measured by real sensors does not close exactly, and `closed()` will say no.
+**What `Trail` is good for:** checking that a chain of exact turns brings you back to the direction you started in, with an answer of yes or no. **What it is not:** a position (walk 10, 1, 1 and 1 steps with quarter turns between: you face as before, 9 steps from home). Use `Spot` for that. It is no measure of how far off, either. A loop measured by real sensors does not close exactly, and `closed()` will say no.
 
 ## Speed
 
