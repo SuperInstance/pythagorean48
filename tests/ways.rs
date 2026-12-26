@@ -1,5 +1,5 @@
 //! Everything here is compared with a slow, obvious way to get the same answer.
-use pythagorean48::{pack, quarter_all, unpack, Trail, Way};
+use pythagorean48::{pack, quarter_all, unpack, Spot, Trail, Way};
 
 fn all() -> impl Iterator<Item = Way> {
     (0..60).map(|n| Way::new(n).unwrap())
@@ -211,4 +211,88 @@ fn no_direction_is_not_a_turn() {
     let mut trail = Trail::default();
     assert!(!trail.turn(Way::NONE) && !trail.back(Way::NONE));
     assert!(trail.closed());
+}
+
+/// Places against exact fractions: x/c added up as whole numbers over a common
+/// denominator that is worked out here on its own.
+#[test]
+fn a_walk_is_exact() {
+    let mut dice = Dice(2026);
+    for _ in 0..200 {
+        let mut spot = Spot::default();
+        let (mut x, mut y, mut under) = (0i128, 0i128, 1i128);
+        let mut steps = vec![];
+        for _ in 0..50 {
+            let way = Way::new((dice.roll() % 60) as u8).unwrap();
+            let length = (dice.roll() % 2001) as i32 - 1000;
+            assert!(spot.step(way, length));
+            let (a, b, c) = way.point();
+            let (a, b, c, l) = (
+                i128::from(a),
+                i128::from(b),
+                i128::from(c),
+                i128::from(length),
+            );
+            (x, y, under) = (x * c + a * l * under, y * c + b * l * under, under * c);
+            let g = gcd(gcd(x.abs(), y.abs()), under);
+            (x, y, under) = (x / g, y / g, under / g);
+            assert_eq!(i128::from(spot.x) * under, x * i128::from(Spot::PARTS));
+            assert_eq!(i128::from(spot.y) * under, y * i128::from(Spot::PARTS));
+            steps.push((way, length));
+        }
+        // Back in another order: home.
+        steps.sort_by_key(|s| s.0.code());
+        assert!(steps.iter().all(|&(way, length)| spot.step(way, -length)));
+        assert_eq!(spot, Spot::default());
+    }
+}
+
+fn gcd(a: i128, b: i128) -> i128 {
+    if b == 0 {
+        a.max(1)
+    } else {
+        gcd(b, a % b)
+    }
+}
+
+#[test]
+fn a_step_that_cannot_be_taken_changes_nothing() {
+    let far = Spot {
+        x: i64::MAX - 5,
+        y: 3,
+    };
+    let mut spot = far;
+    assert!(!spot.step(Way::new(0).unwrap(), 1));
+    assert!(!spot.step(Way::NONE, 1));
+    assert_eq!(spot, far);
+    assert!(spot.step(Way::new(30).unwrap(), i32::MAX));
+}
+
+/// A closed trail does not mean that you are home.
+#[test]
+fn facing_is_not_being() {
+    let mut trail = Trail::default();
+    let mut spot = Spot::default();
+    let mut way = Way::new(0).unwrap();
+    for length in [10, 1, 1, 1] {
+        assert!(spot.step(way, length) && trail.turn(Way::new(15).unwrap()));
+        way = way.quarter();
+    }
+    assert!(trail.closed());
+    assert_eq!(spot.whole(), Some((9, 0)));
+}
+
+#[test]
+fn a_trail_knows_its_way() {
+    for n in 0..60 {
+        let way = Way::new(n).unwrap();
+        let mut trail = Trail::default();
+        assert!(trail.turn(way));
+        assert_eq!(trail.way(), Some(way));
+    }
+    let mut trail = Trail::default();
+    let way = Way::nearest(4, 3).unwrap();
+    assert!(trail.turn(way) && trail.turn(way));
+    assert_eq!(trail.way(), None);
+    assert_eq!(trail.parts(), ([-2, 0, 0, 0], 2));
 }

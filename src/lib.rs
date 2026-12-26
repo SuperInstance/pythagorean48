@@ -25,11 +25,13 @@
 #[allow(missing_docs)]
 pub mod fractions;
 mod pack;
+mod spot;
 mod trail;
 mod way;
 
 #[cfg(feature = "fractions")]
 pub use fractions::{DriftReport, Fraction, MseResult, Pythagorean48, PythagoreanTriple};
 pub use pack::{pack, quarter_all, unpack};
+pub use spot::Spot;
 pub use trail::Trail;
 pub use way::Way;
